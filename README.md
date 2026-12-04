@@ -10,5 +10,6 @@
 - [Лаба 5 — Симон говорит](https://kurnevglebgenius.github.io/web-course-2026/task5/)
 - [Лаба 6 — Змейка](https://kurnevglebgenius.github.io/web-course-2026/task6/)
 - [Лаба 7 — лента постов](https://kurnevglebgenius.github.io/web-course-2026/task7/)
+- [Лаба 8–9 — список задач на React](https://kurnevglebgenius.github.io/web-course-2026/task8-9/site/)
 
 Папки курса — от `task0` до `task16`. Для просмотра с компьютера откройте корневой `index.html`.
