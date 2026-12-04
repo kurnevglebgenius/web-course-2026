@@ -1,4 +1,6 @@
-export default function TodoItem({ task, onToggle, onDelete }) {
+import { memo } from 'react';
+
+const TodoItem = memo(function TodoItem({ task, onToggle, onDelete }) {
   return (
     <li>
       <label className={task.completed ? 'completed' : undefined}>
@@ -10,4 +12,6 @@ export default function TodoItem({ task, onToggle, onDelete }) {
       </button>
     </li>
   );
-}
+});
+
+export default TodoItem;
