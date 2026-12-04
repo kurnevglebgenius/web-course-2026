@@ -15,6 +15,12 @@ function render() {
   const visible = posts.filter((post) => post.title.toLowerCase().includes(query));
   list.replaceChildren();
 
+  if (query && visible.length === 0) {
+    const empty = document.createElement('p');
+    empty.textContent = 'Среди загруженных постов совпадений нет.';
+    list.append(empty);
+  }
+
   visible.forEach((post) => {
     const card = document.createElement('article');
     const title = document.createElement('h2');
@@ -57,19 +63,22 @@ async function loadPosts() {
   }
 }
 
-search.addEventListener('input', () => {
+function scheduleSearch() {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => {
     query = search.value.trim().toLowerCase();
     render();
   }, 300);
-});
+}
 
-window.addEventListener('scroll', () => {
-  if (!failed && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 200) {
+function loadNearBottom() {
+  const bottom = window.scrollY + window.innerHeight;
+  if (!failed && bottom >= document.documentElement.scrollHeight - 200) {
     loadPosts();
   }
-});
+}
 
+search.addEventListener('input', scheduleSearch);
+window.addEventListener('scroll', loadNearBottom);
 more.addEventListener('click', loadPosts);
 loadPosts();
