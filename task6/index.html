@@ -3,19 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Змейка</title>
+  <title>Гусь в булочной</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
-  <a href="../index.html">← Все лабораторные</a>
+  <header class="course">
+    <a href="../index.html">← Все лабораторные</a>
+    <span>Лабораторная №6</span>
+  </header>
   <main>
-    <h1>Змейка</h1>
-    <p>Управляйте змейкой стрелками и собирайте яблоки.</p>
-    <p id="score">Счёт: 0</p>
-    <canvas width="400" height="400" aria-label="Поле змейки">Для игры нужен Canvas.</canvas>
-    <p id="status" role="status">Нажмите «Начать».</p>
-    <button id="start" type="button">Начать</button>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Гусь<br>в булочной</h1>
+      <p>Таскайте булочки. За каждую к гусю присоединяется гусёнок. Не врежьтесь в стену или в свою очередь.</p>
+      <button id="start" type="button">Начать</button>
+      <p id="status" role="status">Булочки сами себя не утащат.</p>
+    </section>
+    <section class="cabinet" aria-label="Игровое поле и управление">
+      <div class="scoreboard">
+        <span>Поле 20 × 20</span>
+        <strong id="score">Булочки: 0</strong>
+      </div>
+      <div class="screen">
+        <canvas width="400" height="400" aria-label="Поле 20 на 20 клеток">Для игры нужен Canvas.</canvas>
+        <div class="game-over" aria-hidden="true">Га-га. Приехали.</div>
+      </div>
+      <div class="controls" role="group" aria-label="Направление движения">
+        <span>Стрелки для движения</span>
+        <div class="arrows">
+          <button type="button" data-key="ArrowLeft" aria-label="Влево">←</button>
+          <button type="button" data-key="ArrowUp" aria-label="Вверх">↑</button>
+          <button type="button" data-key="ArrowDown" aria-label="Вниз">↓</button>
+          <button type="button" data-key="ArrowRight" aria-label="Вправо">→</button>
+        </div>
+      </div>
+    </section>
   </main>
 </body>
 </html>

@@ -3,6 +3,7 @@ const ctx = canvas.getContext('2d');
 const scoreText = document.querySelector('#score');
 const statusText = document.querySelector('#status');
 const start = document.querySelector('#start');
+const screen = document.querySelector('.screen');
 
 const size = 20;
 const cell = 20;
@@ -22,7 +23,7 @@ function reset() {
   direction = directions.ArrowRight;
   nextDirection = direction;
   score = 0;
-  scoreText.textContent = 'Счёт: 0';
+  scoreText.textContent = 'Булочки: 0';
   apple = spawnApple();
 }
 
@@ -43,6 +44,7 @@ function checkCollision(head, body) {
 
 function finish(message) {
   running = false;
+  screen.classList.add('is-over');
   statusText.textContent = message + ' Итоговый счёт: ' + score + '.';
   start.textContent = 'Начать заново';
   start.disabled = false;
@@ -63,7 +65,7 @@ function update() {
   snake.unshift(head);
   if (eats) {
     score += 1;
-    scoreText.textContent = 'Счёт: ' + score;
+    scoreText.textContent = 'Булочки: ' + score;
     apple = spawnApple();
     if (!apple) finish('Игра окончена. Поле заполнено!');
   } else {
@@ -73,10 +75,41 @@ function update() {
 
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#236144';
-  snake.forEach((part) => ctx.fillRect(part.x * cell, part.y * cell, cell - 1, cell - 1));
-  ctx.fillStyle = '#ad2942';
-  if (apple) ctx.fillRect(apple.x * cell, apple.y * cell, cell - 1, cell - 1);
+  snake.forEach((part, index) => {
+    drawGoose(part, index === 0);
+  });
+  if (apple) drawBun();
+}
+
+function dot(x, y, radius, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawGoose(part, isHead) {
+  const x = part.x * cell + cell / 2;
+  const y = part.y * cell + cell / 2;
+  ctx.save();
+  ctx.translate(x, y);
+  if (isHead) ctx.rotate(Math.atan2(direction.y, direction.x));
+
+  // Координаты рисунка отсчитываются от центра клетки.
+  dot(-3, 2, 6, isHead ? '#fff3d4' : '#f6d79a');
+  dot(3, -3, 4.5, '#fff3d4');
+  ctx.fillStyle = '#eea13c';
+  ctx.fillRect(6, -3, 4, 3);
+  dot(4, -4, 1, '#222923');
+  ctx.restore();
+}
+
+function drawBun() {
+  const x = apple.x * cell + cell / 2;
+  const y = apple.y * cell + cell / 2;
+  dot(x, y, 7.5, '#ef9d37');
+  dot(x - 2, y - 2, 4, '#ffd47c');
+  dot(x + 2, y + 2, 2, '#9d551f');
 }
 
 function frame(time) {
@@ -88,20 +121,30 @@ function frame(time) {
   if (running) requestAnimationFrame(frame);
 }
 
-document.addEventListener('keydown', (event) => {
-  const turn = directions[event.key];
+function turnTo(key) {
+  const turn = directions[key];
   if (!running || !turn) return;
-  event.preventDefault();
   if (turn.x + direction.x === 0 && turn.y + direction.y === 0) return;
   nextDirection = turn;
+}
+
+document.addEventListener('keydown', (event) => {
+  if (!running || !Object.hasOwn(directions, event.key)) return;
+  event.preventDefault();
+  turnTo(event.key);
+});
+
+document.querySelectorAll('[data-key]').forEach((button) => {
+  button.addEventListener('click', () => turnTo(button.dataset.key));
 });
 
 start.addEventListener('click', () => {
+  screen.classList.remove('is-over');
   reset();
   draw();
   running = true;
   start.disabled = true;
-  statusText.textContent = 'Игра идёт.';
+  statusText.textContent = 'Гусь вышел за булочками.';
   lastMoveTime = performance.now();
   requestAnimationFrame(frame);
 });
