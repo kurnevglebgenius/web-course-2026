@@ -27,7 +27,8 @@ export default function Entries() {
     const controller = new AbortController();
     async function load() {
       try {
-        setRows(await request('/transactions?' + query, 'GET', undefined, controller.signal));
+        const path = query ? '/transactions?' + query : '/transactions';
+        setRows(await request(path, 'GET', undefined, controller.signal));
         setMessage('');
       } catch (error) {
         if (error.name !== 'AbortError') setMessage(error.message);

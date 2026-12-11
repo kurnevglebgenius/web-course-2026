@@ -1,6 +1,7 @@
 export async function request(path, method = 'GET', body, signal) {
   const response = await fetch('/api' + path, {
     method,
+    cache: 'no-store',
     signal,
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body)
