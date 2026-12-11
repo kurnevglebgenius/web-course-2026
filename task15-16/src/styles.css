@@ -1,0 +1,14 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #edf3ee; color: #172f25; font: 16px/1.5 system-ui, sans-serif; }
+main { width: min(94%, 620px); margin: clamp(16px, 6vw, 72px) auto; padding: clamp(16px, 5vw, 32px); background: white; border-radius: 16px; }
+a { color: #215940; }
+form { margin-bottom: 20px; }
+.row, li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+input, button, select { font: inherit; }
+input:not([type=checkbox]), select { flex: 1; min-width: 120px; padding: 8px; border: 1px solid #6d8076; border-radius: 6px; }
+button { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 6px; background: #215940; color: white; cursor: pointer; }
+button:hover { background: #163f2e; }
+ul { padding: 0; list-style: none; }
+li { justify-content: space-between; border-top: 1px solid #d2e1d8; padding: 8px 0; }
+li label { flex: 1; overflow-wrap: anywhere; min-width: 0; }
+.completed { text-decoration: line-through; }

@@ -1,0 +1,30 @@
+<main>
+  <a href="https://kurnevglebgenius.github.io/web-course-2026/">← Лабораторные работы</a>
+  <h1>Список задач</h1>
+  <form (ngSubmit)="addTask()">
+    <label for="task">Новая задача</label>
+    <div class="row">
+      <input id="task" name="task" [(ngModel)]="text" required maxlength="140">
+      <button type="submit">Добавить</button>
+    </div>
+  </form>
+  <div class="row">
+    <label for="filter">Показывать</label>
+    <select id="filter" [(ngModel)]="filter">
+      <option value="all">Все</option>
+      <option value="active">Активные</option>
+      <option value="done">Завершённые</option>
+    </select>
+  </div>
+  <p>Осталось: {{ todo.tasks.length - completed }} · Выполнено: {{ completed }}</p>
+  <p *ngIf="visibleTasks.length === 0" role="status">В этом списке пока нет задач.</p>
+  <ul>
+    <li *ngFor="let task of visibleTasks; trackBy: taskId">
+      <label [class.completed]="task.completed">
+        <input type="checkbox" [checked]="task.completed" (change)="todo.toggle(task)">
+        {{ task.text }}
+      </label>
+      <button type="button" (click)="todo.remove(task.id)" [attr.aria-label]="'Удалить ' + task.text">Удалить</button>
+    </li>
+  </ul>
+</main>
