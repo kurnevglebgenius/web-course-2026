@@ -1,0 +1,4 @@
+.next/
+*.sqlite
+*.sqlite-*
+.vercel/
