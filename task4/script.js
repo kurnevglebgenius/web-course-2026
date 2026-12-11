@@ -1,118 +1,80 @@
-function generateSecret() {
-  const digits = '0123456789'.split('');
-  let secret = '';
+function createView() {
+  const form = document.querySelector('#guess-form');
+  const input = document.querySelector('#guess-input');
+  const checkButton = document.querySelector('#check-button');
+  const restartButton = document.querySelector('#restart-button');
+  const historyList = document.querySelector('#history');
+  const attempts = document.querySelector('#attempt-count');
+  const message = document.querySelector('#message');
+  const emptyHistory = document.querySelector('#empty-history');
 
-  // Убираем выбранную цифру, чтобы она больше не выпала.
-  for (let i = 0; i < 4; i += 1) {
-    const index = Math.floor(Math.random() * digits.length);
-    secret += digits[index];
-    digits.splice(index, 1);
+  function render({ history, won }) {
+    historyList.replaceChildren(...history.map((attempt) => {
+      const row = document.createElement('li');
+      row.textContent = `${attempt.guess} — Быки: ${attempt.bulls} · Коровы: ${attempt.cows}`;
+      return row;
+    }));
+    attempts.textContent = history.length;
+    emptyHistory.hidden = history.length > 0;
+    input.disabled = won;
+    checkButton.disabled = won;
   }
 
-  return secret;
+  function showMessage(text, kind = '') {
+    message.textContent = text;
+    message.className = kind ? 'message ' + kind : 'message';
+    if (kind === 'error') input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+
+  return { form, input, restartButton, render, showMessage };
 }
 
-function validateGuess(guess) {
-  if (guess.length !== 4) return 'Введите ровно 4 цифры.';
-  if (!/^[0-9]{4}$/.test(guess)) return 'Используйте только цифры от 0 до 9.';
-  if (new Set(guess).size !== 4) return 'Все четыре цифры должны быть разными.';
-  return '';
-}
+function initGame() {
+  const game = createGame();
+  const view = createView();
 
-function countBullsAndCows(secret, guess) {
-  let bulls = 0;
-  let cows = 0;
+  function showNewGame() {
+    view.input.value = '';
+    view.showMessage('Число загадано. Сделайте первую попытку.');
+    view.render(game.state());
+    view.input.focus();
+  }
 
-  for (let i = 0; i < guess.length; i += 1) {
-    if (guess[i] === secret[i]) {
-      bulls += 1;
-    } else if (secret.includes(guess[i])) {
-      cows += 1;
+  view.form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (game.state().won) return;
+
+    const { error, bulls, cows } = game.play(view.input.value);
+    if (error) {
+      view.showMessage(error, 'error');
+      view.input.focus();
+      return;
     }
-  }
 
-  return { bulls, cows };
+    const { history, won } = game.state();
+    view.input.value = '';
+    view.render({ history, won });
+    if (won) {
+      view.showMessage(`Победа! Угадано за ${history.length} попыток`, 'success');
+      view.restartButton.focus();
+    } else {
+      view.showMessage(`Быки: ${bulls}. Коровы: ${cows}. Попробуйте ещё.`);
+      view.input.focus();
+    }
+  });
+
+  view.input.addEventListener('input', () => {
+    if (view.input.hasAttribute('aria-invalid')) {
+      view.showMessage('Четыре разные цифры. Начальный ноль допустим.');
+    }
+  });
+
+  view.restartButton.addEventListener('click', () => {
+    game.reset();
+    showNewGame();
+  });
+  showNewGame();
 }
 
-const game = { secret: '', history: [], won: false };
-const form = document.querySelector('#guess-form');
-const input = document.querySelector('#guess-input');
-const checkButton = document.querySelector('#check-button');
-const restartButton = document.querySelector('#restart-button');
-const historyList = document.querySelector('#history');
-const attempts = document.querySelector('#attempt-count');
-const message = document.querySelector('#message');
-const emptyHistory = document.querySelector('#empty-history');
-
-function render() {
-  historyList.replaceChildren();
-
-  for (const attempt of game.history) {
-    const row = document.createElement('li');
-    row.textContent = `${attempt.guess} — Быки: ${attempt.bulls} · Коровы: ${attempt.cows}`;
-    historyList.append(row);
-  }
-
-  attempts.textContent = game.history.length;
-  emptyHistory.hidden = game.history.length > 0;
-  input.disabled = game.won;
-  checkButton.disabled = game.won;
-}
-
-function startNewGame() {
-  game.secret = generateSecret();
-  game.history = [];
-  game.won = false;
-  input.value = '';
-  input.removeAttribute('aria-invalid');
-  message.className = 'message';
-  message.textContent = 'Число загадано. Сделайте первую попытку.';
-  render();
-  input.focus();
-}
-
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
-  if (game.won) return;
-
-  const guess = input.value;
-  const error = validateGuess(guess);
-
-  if (error) {
-    message.textContent = error;
-    message.className = 'message error';
-    input.setAttribute('aria-invalid', 'true');
-    input.focus();
-    return;
-  }
-
-  const { bulls, cows } = countBullsAndCows(game.secret, guess);
-  game.history.push({ guess, bulls, cows });
-  game.won = bulls === 4;
-
-  input.removeAttribute('aria-invalid');
-  input.value = '';
-  message.className = game.won ? 'message success' : 'message';
-  message.textContent = game.won
-    ? `Победа! Угадано за ${game.history.length} попыток`
-    : `Быки: ${bulls}. Коровы: ${cows}. Попробуйте ещё.`;
-
-  render();
-
-  if (game.won) {
-    restartButton.focus();
-  } else {
-    input.focus();
-  }
-});
-
-input.addEventListener('input', () => {
-  if (input.hasAttribute('aria-invalid')) {
-    input.removeAttribute('aria-invalid');
-    message.className = 'message';
-    message.textContent = 'Четыре разные цифры. Начальный ноль допустим.';
-  }
-});
-
-restartButton.addEventListener('click', startNewGame);
-startNewGame();
+initGame();
