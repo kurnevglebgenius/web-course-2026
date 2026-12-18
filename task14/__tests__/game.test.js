@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { afterAll, expect, test } from 'vitest';
 
-const folder = new URL('../task4/', import.meta.url);
+const folder = new URL('../../task4/', import.meta.url);
 const { window } = new JSDOM('', { runScripts: 'outside-only' });
 window.eval(readFileSync(new URL('model.js', folder), 'utf8'));
 const game = window.createGame();
