@@ -6,6 +6,7 @@ import { request } from './api.js';
 export default function Entries() {
   const [rows, setRows] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [categoryError, setCategoryError] = useState('');
   const [query, setQuery] = useState('');
   const [message, setMessage] = useState('Загрузка…');
   const [busy, setBusy] = useState(false);
@@ -16,7 +17,7 @@ export default function Entries() {
       try {
         setCategories(await request('/categories', 'GET', undefined, controller.signal));
       } catch (error) {
-        if (error.name !== 'AbortError') setMessage(error.message);
+        if (error.name !== 'AbortError') setCategoryError(error.message);
       }
     }
     loadCategories();
@@ -63,6 +64,7 @@ export default function Entries() {
   const expense = rows.reduce((sum, row) => sum + (row.type === 'expense' ? row.amount : 0), 0);
 
   return <>
+    {categoryError && <p role="alert">{categoryError}</p>}
     <form onSubmit={apply} onReset={() => setQuery('')}>
       <h2>Фильтры</h2>
       <label>Тип <select name="type"><option value="">Все</option><option value="income">Доходы</option><option value="expense">Расходы</option></select></label>
