@@ -65,22 +65,32 @@ export default function Entries() {
 
   return <>
     {categoryError && <p role="alert">{categoryError}</p>}
-    <form onSubmit={apply} onReset={() => setQuery('')}>
-      <h2>Фильтры</h2>
-      <label>Тип <select name="type"><option value="">Все</option><option value="income">Доходы</option><option value="expense">Расходы</option></select></label>
-      <label>Категория <select name="category_id"><option value="">Все</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-      <label>С даты <input type="date" name="from" /></label>
-      <label>По дату <input type="date" name="to" /></label>
-      <button>Применить</button> <button type="reset">Сбросить</button>
-    </form>
-    <p className="summary">Доходы: {income.toFixed(2)} · Расходы: {expense.toFixed(2)} · Баланс: {(income - expense).toFixed(2)}</p>
-    <p role="status">{message}</p>
-    {!message && rows.length === 0 && <p>Нет операций.</p>}
-    {rows.map((row) => <article key={row.id}>
-      <h2 className={row.type}>{row.type === 'income' ? '+' : '−'}{row.amount.toFixed(2)} · {row.category}</h2>
-      <p>{row.date}{row.comment ? ' · ' + row.comment : ''}</p>
-      <Link href={'/transaction/' + row.id}>Подробнее / редактировать</Link>{' '}
-      <button type="button" disabled={busy} onClick={() => remove(row.id)}>Удалить</button>
-    </article>)}
+    <section className="summary" aria-label="Сводка по выбранным операциям">
+      <div className="balance">Баланс<strong>{(income - expense).toFixed(2)}</strong></div>
+      <div className="income">Доходы<strong>{income.toFixed(2)}</strong></div>
+      <div className="expense">Расходы<strong>{expense.toFixed(2)}</strong></div>
+    </section>
+    <div className="dashboard">
+      <form onSubmit={apply} onReset={() => setQuery('')}>
+        <h2>Фильтры</h2>
+        <label>Тип <select name="type"><option value="">Все</option><option value="income">Доходы</option><option value="expense">Расходы</option></select></label>
+        <label>Категория <select name="category_id"><option value="">Все</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <label>С даты <input type="date" name="from" /></label>
+        <label>По дату <input type="date" name="to" /></label>
+        <button>Применить</button> <button type="reset">Сбросить</button>
+      </form>
+      <section className="history">
+        <h2>История операций</h2>
+        <p role="status">{message}</p>
+        {!message && rows.length === 0 && <p className="empty">Нет операций.</p>}
+        {rows.map((row) => <article key={row.id}>
+          <h3>{row.category}</h3>
+          <strong className={row.type}>{row.type === 'income' ? '+' : '−'}{row.amount.toFixed(2)}</strong>
+          <p>{row.date}{row.comment ? ' · ' + row.comment : ''}</p>
+          <Link href={'/transaction/' + row.id}>Подробнее / редактировать</Link>
+          <button type="button" disabled={busy} onClick={() => remove(row.id)}>Удалить</button>
+        </article>)}
+      </section>
+    </div>
   </>;
 }
