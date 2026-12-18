@@ -92,9 +92,12 @@ category.addEventListener('submit', (event) => {
     return;
   }
   show(async () => {
-    await request('/categories', 'POST', data);
+    const created = await request('/categories', 'POST', data);
     category.reset();
     await loadCategories();
+    operation.elements.type.value = created.type;
+    updateCategorySelect();
+    operation.elements.category_id.value = created.id;
   });
 });
 
