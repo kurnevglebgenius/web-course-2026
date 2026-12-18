@@ -10,14 +10,17 @@ export function showEntries(list, summary, rows, edit, remove) {
   let income = 0;
   let expense = 0;
   list.replaceChildren();
+  list.classList.toggle('empty', !rows.length);
   if (!rows.length) list.textContent = 'Нет операций по выбранным фильтрам.';
   rows.forEach((row) => {
     if (row.type === 'income') income += row.amount;
     else expense += row.amount;
     const card = document.createElement('article');
-    const heading = document.createElement('h2');
-    heading.className = row.type;
-    heading.textContent = (row.type === 'income' ? '+' : '−') + row.amount.toFixed(2) + ' · ' + row.category;
+    const heading = document.createElement('h3');
+    heading.textContent = row.category;
+    const amount = document.createElement('strong');
+    amount.className = row.type;
+    amount.textContent = (row.type === 'income' ? '+' : '−') + row.amount.toFixed(2);
     const details = document.createElement('p');
     details.textContent = row.date + (row.comment ? ' · ' + row.comment : '');
     const update = document.createElement('button');
@@ -26,9 +29,10 @@ export function showEntries(list, summary, rows, edit, remove) {
     const del = document.createElement('button');
     del.textContent = 'Удалить';
     del.addEventListener('click', () => remove(row.id));
-    card.append(heading, details, update, ' ', del);
+    card.append(heading, amount, details, update, del);
     list.append(card);
   });
-  summary.textContent = 'Доходы: ' + income.toFixed(2) + ' · Расходы: ' + expense.toFixed(2)
-    + ' · Баланс: ' + (income - expense).toFixed(2);
+  summary.querySelector('.income strong').textContent = income.toFixed(2);
+  summary.querySelector('.expense strong').textContent = expense.toFixed(2);
+  summary.querySelector('.balance strong').textContent = (income - expense).toFixed(2);
 }

@@ -1,32 +1,46 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zen-Money · Express</title><link rel="stylesheet" href="style.css"><script type="module" src="main.js"></script></head>
-<body><main>
-<h1>Zen-Money</h1>
-<p>Учёт доходов и расходов</p>
-<p id="status" role="status"></p>
-<form id="operation">
-  <h2 id="form-title">Новая операция</h2>
-  <label>Сумма <input name="amount" type="number" min="0.01" step="0.01" required></label>
-  <label>Тип <select name="type"><option value="expense">Расход</option><option value="income">Доход</option></select></label>
-  <label>Категория <select name="category_id" required></select></label>
-  <label>Дата <input name="date" type="date" required></label>
-  <label>Комментарий <input name="comment"></label>
-  <button>Сохранить</button> <button type="button" id="cancel" hidden>Отменить правку</button>
-</form>
-<form id="category">
-  <h2>Новая категория</h2>
-  <label>Название <input name="name" required></label>
-  <label>Тип <select name="type"><option value="expense">Расход</option><option value="income">Доход</option></select></label>
-  <button>Добавить категорию</button>
-</form>
-<form id="filters">
-  <h2>Фильтры</h2>
-  <label>Тип <select name="type"><option value="">Все</option><option value="expense">Расходы</option><option value="income">Доходы</option></select></label>
-  <label>Категория <select name="category_id"></select></label>
-  <label>С даты <input name="from" type="date"></label>
-  <label>По дату <input name="to" type="date"></label>
-  <button>Применить</button> <button type="reset">Сбросить</button>
-</form>
-<p class="summary" id="summary"></p>
-<section id="entries" aria-label="Операции"></section>
-</main></body></html>
+<body>
+  <h1>Zen-Money</h1>
+  <nav><a href="#entries-title">Операции</a><a href="#operation">Добавить операцию</a></nav>
+  <main>
+    <p id="status" role="status"></p>
+    <section class="summary" id="summary" aria-label="Сводка по выбранным операциям">
+      <div class="balance">Баланс<strong></strong></div>
+      <div class="income">Доходы<strong></strong></div>
+      <div class="expense">Расходы<strong></strong></div>
+    </section>
+    <div class="dashboard">
+      <form id="filters">
+        <h2>Фильтры</h2>
+        <label>Тип <select name="type"><option value="">Все</option><option value="expense">Расходы</option><option value="income">Доходы</option></select></label>
+        <label>Категория <select name="category_id"></select></label>
+        <label>С даты <input name="from" type="date"></label>
+        <label>По дату <input name="to" type="date"></label>
+        <button>Применить</button> <button type="reset">Сбросить</button>
+      </form>
+      <section class="history">
+        <h2 id="entries-title">История операций</h2>
+        <div id="entries"></div>
+      </section>
+    </div>
+    <div class="forms">
+      <form id="operation">
+        <h2 id="form-title">Новая операция</h2>
+        <label>Сумма <input name="amount" type="number" min="0.01" step="0.01" required></label>
+        <label>Тип <select name="type"><option value="expense">Расход</option><option value="income">Доход</option></select></label>
+        <label>Категория <select name="category_id" required></select></label>
+        <label>Дата <input name="date" type="date" required></label>
+        <label>Комментарий <input name="comment"></label>
+        <button>Сохранить</button> <button type="button" id="cancel" hidden>Отменить правку</button>
+      </form>
+      <form id="category">
+        <h2>Новая категория</h2>
+        <label>Название <input name="name" required></label>
+        <label>Тип <select name="type"><option value="expense">Расход</option><option value="income">Доход</option></select></label>
+        <button>Добавить категорию</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>
